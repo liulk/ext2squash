@@ -4,6 +4,7 @@ version = "0.1.0"
 edition = "2024"
 description = "Convert Ext2/3/4 image to SquashFS"
 repository = "https://github.com/liulk/ext2squash"
+license = "MIT"
 readme = "README.md"
 
 [dependencies]
