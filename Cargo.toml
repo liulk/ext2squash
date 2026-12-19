@@ -1,6 +1,6 @@
 [package]
 name = "ext2squash"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 description = "Convert Ext2/3/4 image to SquashFS"
 repository = "https://github.com/liulk/ext2squash"

@@ -236,28 +236,42 @@ fn walk<'a>(
         sp.set_message(format!("Adding: {}", target_path));
 
         match meta.file_type() {
-            FileType::BlockDevice => (),
-            FileType::CharacterDevice => (),
             FileType::Directory => {
                 writer.push_dir(target_path, h)?;
                 walk(sp, ext4, full_path.as_path(), writer)?;
             },
-            FileType::Fifo => (),
             FileType::Regular => {
                 // ext4_view::File implements std::io::Read, streaming
                 // data during writer.write()
                 let file_reader = ext4.open(&full_path)?;
                 writer.push_file(file_reader, target_path, h)?;
             },
-            FileType::Socket => (),
             FileType::Symlink => {
                 let link_target = ext4.read_link(&full_path)?;
                 let link_str = link_target.to_str()?;
                 writer.push_symlink(link_str, target_path, h)?;
             },
+            ft => {
+                sp.suspend(|| {
+                    eprintln!("Ignoring {}: {}",
+                        filetype_to_str(ft), target_path);
+                });
+            },
         };
     }
     Ok(())
+}
+
+fn filetype_to_str(ft: FileType) -> &'static str {
+    match ft {
+        FileType::BlockDevice => "block device",
+        FileType::CharacterDevice => "character device",
+        FileType::Directory => "directory",
+        FileType::Fifo => "fifo",
+        FileType::Regular => "regular file",
+        FileType::Socket => "socket",
+        FileType::Symlink => "symlink",
+    }
 }
 
 fn header(meta: &ext4_view::Metadata) -> NodeHeader {
